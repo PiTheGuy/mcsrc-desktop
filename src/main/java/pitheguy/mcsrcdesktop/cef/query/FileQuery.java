@@ -124,11 +124,12 @@ public interface FileQuery extends CefQuery {
             if (recursive) {
                 try (var stream = Files.walk(Path.of(path))) {
                     List<Path> paths = stream.toList();
-                    for (Path path : paths) Files.delete(path);
+                    for (Path path : paths.reversed()) Files.delete(path);
                 }
             } else {
                 Files.delete(Path.of(path));
             }
+            callback.success(GSON.toJson(null));
         }
     }
 
