@@ -39,10 +39,11 @@ public record OpenProjectJavadocQuery(
                 }
                 AnnotaterConfig config = parseAnnotatorConfig(selectedPath);
                 List<MappingFile> fileContent = readJavadocDirectory(selectedPath.resolve(config.mappings()));
+                String unpickPath = config.unpickDefinitions() == null ? null : selectedPath.resolve(config.unpickDefinitions()).toString().replace(File.separatorChar, '/');
                 UnpickConfig unpickConfig = config.unpickDefinitions() == null ? null : parseUnpickConfig(selectedPath.resolve(config.unpickDefinitions()));
                 List<RuntimeLibrary> runtimeLibraries = extractRuntimeLibraries(context, config.version());
                 String path = selectedPath.resolve(config.mappings()).toString().replace(File.separatorChar, '/');
-                callback.success(GSON.toJson(new Response(path, unpickConfig, runtimeLibraries, config.version(), fileContent)));
+                callback.success(GSON.toJson(new Response(path, unpickPath, unpickConfig, runtimeLibraries, config.version(), fileContent)));
             } catch (Exception e) {
                 LOGGER.error("Error opening project", e);
                 callback.failure(-2, "Javadoc query failed \n" + e);
@@ -156,6 +157,8 @@ public record OpenProjectJavadocQuery(
     record Response(
             @SerializedName("path")
             String path,
+            @SerializedName("unpickPath")
+            String unpickPath,
             @SerializedName("unpick")
             UnpickConfig unpick,
             @SerializedName("runtimeLibraries")
