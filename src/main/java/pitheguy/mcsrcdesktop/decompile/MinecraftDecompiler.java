@@ -106,6 +106,8 @@ public class MinecraftDecompiler {
     }
 
     private byte[] getClassBytes(String className) {
+        byte[] javaRuntimeResult = findClassInJavaRuntime(className);
+        if (javaRuntimeResult != null) return javaRuntimeResult;
         byte[] jarResult = findClassInJar(jar, className);
         if (jarResult != null) return jarResult;
         for (File library : libraries) {
@@ -113,6 +115,16 @@ public class MinecraftDecompiler {
             if (libraryResult != null) return libraryResult;
         }
         return null;
+    }
+
+    private byte[] findClassInJavaRuntime(String className) {
+        try (InputStream stream = ClassLoader.getPlatformClassLoader().getResourceAsStream(className + ".class")) {
+            if (stream == null) return null;
+            return stream.readAllBytes();
+        } catch (IOException e) {
+            LOGGER.error("Failed to read bytes from Java runtime", e);
+            return null;
+        }
     }
 
     private byte[] findClassInJar(File jar, String className) {
