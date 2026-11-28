@@ -123,6 +123,7 @@ public record OpenProjectJavadocQuery(
             for (File libraryFile : libraryFiles) {
                 libraries.add(new RuntimeLibrary(libraryFile));
             }
+            libraries.add(new RuntimeLibrary(context.javaRuntimeExtractor().getJavaRuntime().toFile()));
             return libraries;
         } catch (Exception e) {
             LOGGER.warn("Failed to fetch libraries for Annotater project", e);
