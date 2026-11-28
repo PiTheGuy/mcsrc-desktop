@@ -4,8 +4,6 @@ import com.google.gson.JsonObject;
 import com.google.gson.annotations.SerializedName;
 import mcsrc.ClassData;
 import mcsrc.MemberData;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 import org.cef.callback.CefQueryCallback;
 import pitheguy.mcsrcdesktop.cef.ProgressUpdater;
 import pitheguy.mcsrcdesktop.download.VersionInfo;
@@ -17,7 +15,6 @@ import static pitheguy.mcsrcdesktop.util.SharedConstants.GSON;
 
 public interface IndexQuery extends CefQuery {
     CefQueryType<IndexQuery> TYPE = CefQueryType.of(IndexQuery::deserialize);
-    Logger LOGGER = LogManager.getLogger(IndexQuery.class);
 
     @Override
     default CefQueryType<? extends CefQuery> type() {
@@ -62,13 +59,8 @@ public interface IndexQuery extends CefQuery {
             File jar = context.downloader().fetchRemappedJar(versionInfo);
             context.setIndexer(new MinecraftIndexer(jar));
             ProgressUpdater progressUpdater = new ProgressUpdater(callback);
-            context.indexer().index(progressUpdater)
-                    .thenRun(() -> progressUpdater.finish(null))
-                    .exceptionally(e -> {
-                        LOGGER.error("Failed to index version {}", version, e);
-                        callback.failure(-2, "Indexing failed: " + e.getMessage());
-                        return null;
-                    });
+            context.indexer().index(progressUpdater);
+            progressUpdater.finish(null);
         }
     }
 
