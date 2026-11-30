@@ -32,7 +32,6 @@ public record DownloadQuery(
         ProgressUpdater progressUpdater = new ProgressUpdater(callback);
         var future = downloader.downloadVersion(versionInfo, progressUpdater);
         future.thenAccept(downloadInfo -> {
-            context.javaRuntimeExtractor().start();
             try {
                 Response response = new Response(downloadInfo.jar(), downloadInfo.mappings());
                 progressUpdater.finish(response);

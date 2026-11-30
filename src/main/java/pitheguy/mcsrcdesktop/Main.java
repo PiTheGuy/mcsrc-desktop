@@ -17,6 +17,7 @@ import pitheguy.mcsrcdesktop.cef.BrowserKeyboardHandler;
 import pitheguy.mcsrcdesktop.cef.EventHandler;
 import pitheguy.mcsrcdesktop.cef.MainFrame;
 import pitheguy.mcsrcdesktop.download.MinecraftDownloader;
+import pitheguy.mcsrcdesktop.javadoc.JavaRuntimeExtractor;
 import pitheguy.mcsrcdesktop.util.Util;
 
 import javax.swing.*;
@@ -85,6 +86,7 @@ public class Main {
         messageRouter.addHandler(new EventHandler(downloader), true);
         client.addMessageRouter(messageRouter);
         new MainFrame(client, useWindowlessRendering ? windowlessBrowserFactory : windowedBrowserFactory);
+        JavaRuntimeExtractor.start();
     }
 
     CefBrowserSettings createBrowserSettings() {

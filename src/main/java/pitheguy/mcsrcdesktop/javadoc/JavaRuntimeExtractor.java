@@ -16,18 +16,18 @@ import java.util.jar.JarOutputStream;
 public class JavaRuntimeExtractor {
     private static final Logger LOGGER = LogManager.getLogger(JavaRuntimeExtractor.class);
 
-    private CompletableFuture<Path> future;
+    private static CompletableFuture<Path> future;
 
-    public Path getJavaRuntime() {
+    public static Path getJavaRuntime() {
         return future.join();
     }
 
-    public void start() {
-        future = CompletableFuture.supplyAsync(this::extractJavaRuntime);
+    public static void start() {
+        future = CompletableFuture.supplyAsync(JavaRuntimeExtractor::extractJavaRuntime);
     }
 
     // adapted from https://github.com/FabricMC/annotater/blob/26.3/filament/src/main/java/net/fabricmc/filament/task/JavaRuntimeJarTask.java
-    private Path extractJavaRuntime() {
+    private static Path extractJavaRuntime() {
         try {
             var output = Util.getAppDataDir().resolve("java_runtime.jar");
             if (Files.exists(output)) return output;
