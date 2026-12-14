@@ -12,7 +12,6 @@ import pitheguy.mcsrcdesktop.cef.query.CefQuery;
 import pitheguy.mcsrcdesktop.cef.query.CefQueryContext;
 import pitheguy.mcsrcdesktop.download.MinecraftDownloader;
 import pitheguy.mcsrcdesktop.index.MinecraftIndexer;
-import pitheguy.mcsrcdesktop.javadoc.JavaRuntimeExtractor;
 
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
@@ -22,7 +21,6 @@ public class EventHandler extends CefMessageRouterHandlerAdapter implements CefQ
 
     private final MinecraftDownloader downloader;
     private MinecraftIndexer indexer;
-    private final JavaRuntimeExtractor javaRuntimeExtractor = new JavaRuntimeExtractor();
 
     private final Executor queryExecutor = Executors.newCachedThreadPool();
 
@@ -55,11 +53,6 @@ public class EventHandler extends CefMessageRouterHandlerAdapter implements CefQ
     @Override
     public MinecraftIndexer indexer() {
         return indexer;
-    }
-
-    @Override
-    public JavaRuntimeExtractor javaRuntimeExtractor() {
-        return javaRuntimeExtractor;
     }
 
     @Override

@@ -6,10 +6,7 @@ import com.google.gson.annotations.SerializedName;
 import org.cef.callback.CefQueryCallback;
 import pitheguy.mcsrcdesktop.cef.query.CefQueryContext;
 import pitheguy.mcsrcdesktop.download.VersionInfo;
-import pitheguy.mcsrcdesktop.javadoc.AnnotaterConfig;
-import pitheguy.mcsrcdesktop.javadoc.RuntimeLibrary;
-import pitheguy.mcsrcdesktop.javadoc.UnpickConfig;
-import pitheguy.mcsrcdesktop.javadoc.UnpickDefinition;
+import pitheguy.mcsrcdesktop.javadoc.*;
 import pitheguy.mcsrcdesktop.util.NativeFileDialogs;
 
 import javax.swing.*;
@@ -123,7 +120,7 @@ public record OpenProjectJavadocQuery(
             for (File libraryFile : libraryFiles) {
                 libraries.add(new RuntimeLibrary(libraryFile));
             }
-            libraries.add(new RuntimeLibrary(context.javaRuntimeExtractor().getJavaRuntime().toFile()));
+            libraries.add(new RuntimeLibrary(JavaRuntimeExtractor.getJavaRuntime().toFile()));
             return libraries;
         } catch (Exception e) {
             LOGGER.warn("Failed to fetch libraries for Annotater project", e);
