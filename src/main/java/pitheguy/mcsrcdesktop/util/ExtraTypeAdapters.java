@@ -8,10 +8,7 @@ import mcsrc.MemberData;
 import java.lang.reflect.Type;
 import java.nio.file.Path;
 import java.time.Instant;
-import java.util.Arrays;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 public class ExtraTypeAdapters {
     public static Object INSTANT = new InstantAdapter();
@@ -59,41 +56,53 @@ public class ExtraTypeAdapters {
             Set<Entry.Method> methods = new HashSet<>();
             Set<Entry.Field> fields = new HashSet<>();
 
+            String owner = parts[0];
             if (!parts[1].isEmpty()) {
-                Arrays.stream(parts[1].split(","))
-                        .map(MemberDataAdapter::parseMethod)
-                        .forEach(methods::add);
+                for (String method : parts[1].split(",")) {
+                    int separator = method.indexOf(':');
+                    String name = method.substring(0, separator);
+                    String descriptor = method.substring(separator + 1, method.lastIndexOf(':'));
+                    methods.add(new Entry.Method(owner, name, descriptor));
+                }
             }
 
             if (!parts[2].isEmpty()) {
-                Arrays.stream(parts[2].split(","))
-                        .map(MemberDataAdapter::parseField)
-                        .forEach(fields::add);
+                for (String field : parts[2].split(",")) {
+                    int separator = field.indexOf(':');
+                    fields.add(new Entry.Field(owner, field.substring(0, separator), field.substring(separator + 1)));
+                }
             }
 
-            return new MemberData(parts[0], methods, fields);
+            return new MemberData(owner, methods, fields);
         }
 
         @Override
         public JsonElement serialize(MemberData src, Type typeOfSrc, JsonSerializationContext context) {
-            String methods = String.join(",", src.methods().stream().map(Entry.Method::str).toList());
-            String fields = String.join(",", src.fields().stream().map(Entry.Field::str).toList());
-            String access = String.join(",", src.methodAccess().entrySet().stream()
-                    .map(entry -> entry.getKey().str() + ":" + entry.getValue()).toList());
-            String bridges = String.join(",", src.methodBridges().entrySet().stream()
-                    .map(entry -> entry.getKey().str() + "=" + entry.getValue().str()).toList());
-            String str =  "%s|%s|%s|%s|%s".formatted(src.className(), methods, fields, access, bridges);
-            return new JsonPrimitive(str);
-        }
+            StringBuilder result = new StringBuilder(src.className()).append('|');
+            String separator = "";
+            for (Entry.Method method : src.methods()) {
+                result.append(separator)
+                        .append(method.name()).append(':')
+                        .append(method.desc()).append(':')
+                        .append(src.methodAccess().get(method).intValue());
+                separator = ",";
+            }
 
-        private static Entry.Method parseMethod(String value) {
-            String[] parts = value.split(":", 3);
-            return new Entry.Method(parts[0], parts[1], parts[2]);
-        }
+            result.append('|');
+            separator = "";
+            for (Entry.Field field : src.fields()) {
+                result.append(separator).append(field.name()).append(':').append(field.desc());
+                separator = ",";
+            }
 
-        private static Entry.Field parseField(String value) {
-            String[] parts = value.split(":", 3);
-            return new Entry.Field(parts[0], parts[1], parts[2]);
+            result.append('|');
+            separator = "";
+            for (Map.Entry<Entry.Method, Entry.Method> entry : src.methodBridges().entrySet()) {
+                result.append(separator).append(entry.getKey().str()).append('=').append(entry.getValue().str());
+                separator = ",";
+            }
+
+            return new JsonPrimitive(result.toString());
         }
     }
 
