@@ -10,6 +10,8 @@ import pitheguy.mcsrcdesktop.download.VersionInfo;
 import pitheguy.mcsrcdesktop.index.MinecraftIndexer;
 
 import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
 
 import static pitheguy.mcsrcdesktop.util.SharedConstants.GSON;
 
@@ -29,8 +31,8 @@ public interface IndexQuery extends CefQuery {
     enum Action {
         @SerializedName("start")
         START(Start.class),
-        @SerializedName("getReference")
-        GET_REFERENCE(GetReference.class),
+        @SerializedName("getReferences")
+        GET_REFERENCE(GetReferences.class),
         @SerializedName("getReferenceSize")
         GET_REFERENCE_SIZE(GetReferenceSize.class),
         @SerializedName("getClassData")
@@ -64,15 +66,26 @@ public interface IndexQuery extends CefQuery {
         }
     }
 
-    record GetReference(
-            @SerializedName("key")
-            String key
+    record GetReferences(
+            @SerializedName("keys")
+            String[] keys
     ) implements IndexQuery {
         @Override
         public void handle(CefQueryCallback callback, CefQueryContext context) {
-            String[] references = context.indexer().references(key).toArray(String[]::new);
-            callback.success(GSON.toJson(references));
+            List<ReferenceEntry> entries = new ArrayList<>();
+            for (String key : keys) {
+                String[] references = context.indexer().references(key).toArray(String[]::new);
+                entries.add(new ReferenceEntry(key, references));
+            }
+            callback.success(GSON.toJson(entries));
         }
+
+        record ReferenceEntry(
+                @SerializedName("key")
+                String key,
+                @SerializedName("references")
+                String[] references
+        ) {}
     }
 
     record GetReferenceSize() implements IndexQuery {
