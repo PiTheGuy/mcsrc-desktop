@@ -7,6 +7,7 @@ import pitheguy.mcsrcdesktop.cef.ErrorCodes;
 import pitheguy.mcsrcdesktop.util.FileUtil;
 
 import java.io.File;
+import java.io.FileNotFoundException;
 import java.nio.file.DirectoryNotEmptyException;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
@@ -47,14 +48,12 @@ public interface FileQuery extends CefQuery {
         READ(Read.class),
         @SerializedName("write")
         WRITE(Write.class),
-        @SerializedName("create_file")
-        CREATE_FILE(CreateFile.class),
-        @SerializedName("create_directory")
-        CREATE_DIRECTORY(CreateDirectory.class),
         @SerializedName("delete")
         DELETE(Delete.class),
         @SerializedName("directory_contents")
-        DIRECTORY_CONTENTS(DirectoryContents.class);
+        DIRECTORY_CONTENTS(DirectoryContents.class),
+        @SerializedName("get_entry")
+        GET_ENTRY(GetEntry.class);
 
         private final Class<? extends FileQuery> queryClass;
 
@@ -91,28 +90,6 @@ public interface FileQuery extends CefQuery {
         }
     }
 
-    record CreateFile(
-            @SerializedName("path")
-            String path
-    ) implements FileQuery {
-        @Override
-        public void handleAction(CefQueryCallback callback, CefQueryContext context) throws Exception {
-            Files.createFile(Path.of(path));
-            callback.success(GSON.toJson(null));
-        }
-    }
-
-    record CreateDirectory(
-            @SerializedName("path")
-            String path
-    ) implements FileQuery {
-        @Override
-        public void handleAction(CefQueryCallback callback, CefQueryContext context) throws Exception {
-            Files.createDirectory(Path.of(path));
-            callback.success(GSON.toJson(null));
-        }
-    }
-
     record Delete(
             @SerializedName("path")
             String path,
@@ -140,26 +117,53 @@ public interface FileQuery extends CefQuery {
         @Override
         public void handleAction(CefQueryCallback callback, CefQueryContext context) throws Exception {
             try (var stream = Files.list(Path.of(path))) {
-                callback.success(GSON.toJson(stream.map(SerializedFile::new).toList()));
+                callback.success(GSON.toJson(stream.map(DirectoryEntry::new).toList()));
             }
         }
+    }
 
-        enum SerializedFileKind {
-            @SerializedName("file")
-            FILE,
-            @SerializedName("directory")
-            DIRECTORY
-        }
-
-        record SerializedFile(
-                @SerializedName("kind")
-                SerializedFileKind kind,
-                @SerializedName("path")
-                String path
-        ) {
-            public SerializedFile(Path path) {
-                this(Files.isDirectory(path) ? SerializedFileKind.DIRECTORY : SerializedFileKind.FILE, path.toString().replace(File.separatorChar, '/'));
+    record GetEntry(
+            @SerializedName("path")
+            String path,
+            @SerializedName("kind")
+            DirectoryEntryKind kind,
+            @SerializedName("create")
+            boolean create
+    ) implements FileQuery {
+        @Override
+        public void handleAction(CefQueryCallback callback, CefQueryContext context) throws Exception {
+            Path target = Path.of(path);
+            boolean wantDirectory = kind == DirectoryEntryKind.DIRECTORY;
+            if (!Files.exists(target)) {
+                if (!create) throw new FileNotFoundException(path);
+                if (wantDirectory) {
+                    Files.createDirectories(target);
+                } else {
+                    Files.createFile(target);
+                }
+            } else if (Files.isDirectory(target) != wantDirectory) {
+                callback.failure(ErrorCodes.TYPE_MISMATCH, "Type mismatch: " + path);
             }
+            DirectoryEntry entry = new DirectoryEntry(kind, path);
+            callback.success(GSON.toJson(entry));
+        }
+    }
+
+    enum DirectoryEntryKind {
+        @SerializedName("file")
+        FILE,
+        @SerializedName("directory")
+        DIRECTORY
+    }
+
+    record DirectoryEntry(
+            @SerializedName("kind")
+            DirectoryEntryKind kind,
+            @SerializedName("path")
+            String path
+    ) {
+        public DirectoryEntry(Path path) {
+            this(Files.isDirectory(path) ? DirectoryEntryKind.DIRECTORY : DirectoryEntryKind.FILE, path.toString().replace(File.separatorChar, '/'));
         }
     }
 }
