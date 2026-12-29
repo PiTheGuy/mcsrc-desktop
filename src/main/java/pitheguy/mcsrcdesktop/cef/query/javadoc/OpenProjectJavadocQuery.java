@@ -114,8 +114,8 @@ public record OpenProjectJavadocQuery(
 
     private List<RuntimeLibrary> extractRuntimeLibraries(CefQueryContext context, String version) {
         try {
-            VersionInfo versionInfo = context.downloader().fetchVersionInfo(version);
-            List<File> libraryFiles = context.downloader().fetchLibraries(versionInfo);
+            VersionInfo versionInfo = context.downloader.fetchVersionInfo(version);
+            List<File> libraryFiles = context.downloader.fetchLibraries(versionInfo);
             List<RuntimeLibrary> libraries = new ArrayList<>();
             for (File libraryFile : libraryFiles) {
                 libraries.add(new RuntimeLibrary(libraryFile));

@@ -27,7 +27,7 @@ public record DownloadQuery(
 
     @Override
     public void handle(CefQueryCallback callback, CefQueryContext context) throws Exception {
-        MinecraftDownloader downloader = context.downloader();
+        MinecraftDownloader downloader = context.downloader;
         VersionInfo versionInfo = downloader.fetchVersionInfo(version);
         ProgressUpdater progressUpdater = new ProgressUpdater(callback);
         var future = downloader.downloadVersion(versionInfo, progressUpdater);

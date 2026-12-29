@@ -22,7 +22,7 @@ public record BytecodeQuery(
 
     @Override
     public void handle(CefQueryCallback callback, CefQueryContext context) throws Exception {
-        MinecraftDecompiler decompiler = MinecraftDecompiler.create(context.downloader(), version);
+        MinecraftDecompiler decompiler = MinecraftDecompiler.create(context.downloader, version);
         DecompileResult result = decompiler.getBytecode(className);
         callback.success(GSON.toJson(result));
     }

@@ -23,9 +23,9 @@ public record RemapQuery(
     @Override
     public void handle(CefQueryCallback callback, CefQueryContext context) throws Exception {
         ProgressUpdater progressUpdater = new ProgressUpdater(callback);
-        VersionInfo versionInfo = context.downloader().fetchVersionInfo(version);
-        File jar = context.downloader().fetchJar(versionInfo);
-        File mappings = context.downloader().fetchMappings(versionInfo);
+        VersionInfo versionInfo = context.downloader.fetchVersionInfo(version);
+        File jar = context.downloader.fetchJar(versionInfo);
+        File mappings = context.downloader.fetchMappings(versionInfo);
         MinecraftRemapper remapper = new MinecraftRemapper(jar, mappings);
         File remappedJar = remapper.remap(progressUpdater);
         progressUpdater.finish(LocalFileServer.getFileUrl(remappedJar, "application/java-archive"));

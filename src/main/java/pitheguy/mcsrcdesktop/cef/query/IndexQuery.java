@@ -57,11 +57,11 @@ public interface IndexQuery extends CefQuery {
     ) implements IndexQuery {
         @Override
         public void handle(CefQueryCallback callback, CefQueryContext context) throws Exception {
-            VersionInfo versionInfo = context.downloader().fetchVersionInfo(version);
-            File jar = context.downloader().fetchRemappedJar(versionInfo);
-            context.setIndexer(new MinecraftIndexer(jar));
+            VersionInfo versionInfo = context.downloader.fetchVersionInfo(version);
+            File jar = context.downloader.fetchRemappedJar(versionInfo);
+            context.indexer = new MinecraftIndexer(jar);
             ProgressUpdater progressUpdater = new ProgressUpdater(callback);
-            context.indexer().index(progressUpdater);
+            context.indexer.index(progressUpdater);
             progressUpdater.finish(null);
         }
     }
@@ -74,7 +74,7 @@ public interface IndexQuery extends CefQuery {
         public void handle(CefQueryCallback callback, CefQueryContext context) {
             List<ReferenceEntry> entries = new ArrayList<>();
             for (String key : keys) {
-                String[] references = context.indexer().references(key).toArray(String[]::new);
+                String[] references = context.indexer.references(key).toArray(String[]::new);
                 entries.add(new ReferenceEntry(key, references));
             }
             callback.success(GSON.toJson(entries));
@@ -91,7 +91,7 @@ public interface IndexQuery extends CefQuery {
     record GetReferenceSize() implements IndexQuery {
         @Override
         public void handle(CefQueryCallback callback, CefQueryContext context) {
-            int size = context.indexer().referenceCount();
+            int size = context.indexer.referenceCount();
             callback.success(GSON.toJson(size));
         }
     }
@@ -99,7 +99,7 @@ public interface IndexQuery extends CefQuery {
     record GetClassData() implements IndexQuery {
         @Override
         public void handle(CefQueryCallback callback, CefQueryContext context) {
-            ClassData[] classData = context.indexer().data().classes().values().toArray(ClassData[]::new);
+            ClassData[] classData = context.indexer.data().classes().values().toArray(ClassData[]::new);
             callback.success(GSON.toJson(classData));
         }
     }
@@ -107,7 +107,7 @@ public interface IndexQuery extends CefQuery {
     record GetMemberData() implements IndexQuery {
         @Override
         public void handle(CefQueryCallback callback, CefQueryContext context) {
-            MemberData[] memberData = context.indexer().data().members().values().toArray(MemberData[]::new);
+            MemberData[] memberData = context.indexer.data().members().values().toArray(MemberData[]::new);
             callback.success(GSON.toJson(memberData));
         }
     }
