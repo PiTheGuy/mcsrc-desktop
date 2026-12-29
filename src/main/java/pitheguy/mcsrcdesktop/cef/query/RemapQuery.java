@@ -2,10 +2,10 @@ package pitheguy.mcsrcdesktop.cef.query;
 
 import com.google.gson.annotations.SerializedName;
 import org.cef.callback.CefQueryCallback;
+import pitheguy.mcsrcdesktop.cef.LocalFileServer;
 import pitheguy.mcsrcdesktop.cef.ProgressUpdater;
 import pitheguy.mcsrcdesktop.download.VersionInfo;
 import pitheguy.mcsrcdesktop.remap.MinecraftRemapper;
-import pitheguy.mcsrcdesktop.util.FileUtil;
 
 import java.io.File;
 
@@ -28,6 +28,6 @@ public record RemapQuery(
         File mappings = context.downloader().fetchMappings(versionInfo);
         MinecraftRemapper remapper = new MinecraftRemapper(jar, mappings);
         File remappedJar = remapper.remap(progressUpdater);
-        progressUpdater.finish(FileUtil.toDataUrl(remappedJar, "application/java-archive"));
+        progressUpdater.finish(LocalFileServer.getFileUrl(remappedJar, "application/java-archive"));
     }
 }

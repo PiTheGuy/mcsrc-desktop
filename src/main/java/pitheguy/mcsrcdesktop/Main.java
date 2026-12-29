@@ -12,10 +12,7 @@ import org.cef.browser.CefBrowser;
 import org.cef.browser.CefMessageRouter;
 import org.cef.callback.CefJSDialogCallback;
 import org.cef.handler.CefJSDialogHandlerAdapter;
-import pitheguy.mcsrcdesktop.cef.Browser;
-import pitheguy.mcsrcdesktop.cef.BrowserKeyboardHandler;
-import pitheguy.mcsrcdesktop.cef.EventHandler;
-import pitheguy.mcsrcdesktop.cef.MainFrame;
+import pitheguy.mcsrcdesktop.cef.*;
 import pitheguy.mcsrcdesktop.download.MinecraftDownloader;
 import pitheguy.mcsrcdesktop.javadoc.JavaRuntimeExtractor;
 import pitheguy.mcsrcdesktop.util.Util;
@@ -85,6 +82,7 @@ public class Main {
         MinecraftDownloader downloader = new MinecraftDownloader(Util.getAppDataDir());
         messageRouter.addHandler(new EventHandler(downloader), true);
         client.addMessageRouter(messageRouter);
+        client.addRequestHandler(new LocalFileServer());
         new MainFrame(client, useWindowlessRendering ? windowlessBrowserFactory : windowedBrowserFactory);
         JavaRuntimeExtractor.start();
     }

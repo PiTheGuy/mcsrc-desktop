@@ -1,10 +1,9 @@
 package pitheguy.mcsrcdesktop.javadoc;
 
 import com.google.gson.annotations.SerializedName;
-import pitheguy.mcsrcdesktop.util.FileUtil;
+import pitheguy.mcsrcdesktop.cef.LocalFileServer;
 
 import java.io.File;
-import java.io.IOException;
 
 public record RuntimeLibrary(
         @SerializedName("name")
@@ -12,7 +11,7 @@ public record RuntimeLibrary(
         @SerializedName("url")
         String url
 ) {
-    public RuntimeLibrary(File file) throws IOException {
-        this(file.getName(), FileUtil.toDataUrl(file, "application/java-archive"));
+    public RuntimeLibrary(File file) {
+        this(file.getName(), LocalFileServer.getFileUrl(file, "application/java-archive"));
     }
 }

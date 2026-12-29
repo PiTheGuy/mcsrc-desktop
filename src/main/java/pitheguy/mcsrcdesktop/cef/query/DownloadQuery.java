@@ -4,10 +4,10 @@ import com.google.gson.annotations.SerializedName;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.cef.callback.CefQueryCallback;
+import pitheguy.mcsrcdesktop.cef.LocalFileServer;
 import pitheguy.mcsrcdesktop.cef.ProgressUpdater;
 import pitheguy.mcsrcdesktop.download.MinecraftDownloader;
 import pitheguy.mcsrcdesktop.download.VersionInfo;
-import pitheguy.mcsrcdesktop.util.FileUtil;
 
 import java.io.File;
 import java.io.IOException;
@@ -44,7 +44,7 @@ public record DownloadQuery(
 
     private record Response(String jar, String mappings) {
         private Response(File jar, File mappings) throws IOException {
-            this(FileUtil.toDataUrl(jar, "application/java-archive"), mappings == null ? null : FileUtil.toDataUrl(mappings, "text/plain"));
+            this(LocalFileServer.getFileUrl(jar, "application/java-archive"), mappings == null ? null : LocalFileServer.getFileUrl(mappings, "text/plain"));
         }
     }
 }
