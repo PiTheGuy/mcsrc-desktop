@@ -4,12 +4,8 @@ import com.google.gson.JsonObject;
 import com.google.gson.annotations.SerializedName;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.cef.callback.CefQueryCallback;
 import pitheguy.mcsrcdesktop.cef.query.CefQuery;
-import pitheguy.mcsrcdesktop.cef.query.CefQueryContext;
 import pitheguy.mcsrcdesktop.cef.query.CefQueryType;
-
-import java.util.concurrent.CompletableFuture;
 
 import static pitheguy.mcsrcdesktop.util.SharedConstants.GSON;
 
@@ -26,27 +22,12 @@ public interface JavadocQuery extends CefQuery {
         return GSON.fromJson(json, action.queryClass());
     }
 
-    default void handle(CefQueryCallback callback, CefQueryContext context) throws Exception {
-        Object result = handleAction(callback, context);
-        if (result instanceof CompletableFuture<?> future) {
-            future.thenRun(() -> callback.success(GSON.toJson(future.join())))
-                    .exceptionally(throwable -> {
-                        LOGGER.error("Error handling JavadocQuery", throwable);
-                        callback.failure(-2, "Failed to handle JavadocQuery \n" + throwable);
-                        return null;
-                    });
-        } else {
-            callback.success(GSON.toJson(result));
-        }
-    }
-
-    Object handleAction(CefQueryCallback callback, CefQueryContext context) throws Exception;
-
     enum Action {
         @SerializedName("write")
         WRITE(WriteJavadocQuery.class),
         @SerializedName("open_project")
-        OPEN_PROJECT(OpenProjectJavadocQuery.class);
+        OPEN_PROJECT(OpenProjectQuery.class);
+
         private final Class<? extends JavadocQuery> queryClass;
 
         Action(Class<? extends JavadocQuery> queryClass) {

@@ -21,7 +21,7 @@ import java.util.UUID;
 
 import static pitheguy.mcsrcdesktop.util.SharedConstants.GSON;
 
-public record OpenProjectJavadocQuery(
+public record OpenProjectQuery(
         @SerializedName("alternateFilePicker")
         boolean alternateFilePicker
 ) implements JavadocQuery {
@@ -40,17 +40,13 @@ public record OpenProjectJavadocQuery(
                 UnpickConfig unpickConfig = config.unpickDefinitions() == null ? null : parseUnpickConfig(selectedPath.resolve(config.unpickDefinitions()));
                 List<RuntimeLibrary> runtimeLibraries = extractRuntimeLibraries(context, config.version());
                 String path = selectedPath.resolve(config.mappings()).toString().replace(File.separatorChar, '/');
+                context.openAnnotaterProject = selectedPath;
                 callback.success(GSON.toJson(new Response(path, unpickPath, unpickConfig, runtimeLibraries, config.version(), fileContent)));
             } catch (Exception e) {
                 LOGGER.error("Error opening project", e);
                 callback.failure(-2, "Javadoc query failed \n" + e);
             }
         });
-    }
-
-    @Override
-    public Object handleAction(CefQueryCallback callback, CefQueryContext context) {
-        throw new UnsupportedOperationException("Call handle directly");
     }
 
     private Path openFilePicker() {

@@ -8,10 +8,8 @@ import pitheguy.mcsrcdesktop.util.FileUtil;
 
 import java.io.File;
 import java.io.FileNotFoundException;
-import java.nio.file.DirectoryNotEmptyException;
-import java.nio.file.Files;
-import java.nio.file.NoSuchFileException;
-import java.nio.file.Path;
+import java.io.IOException;
+import java.nio.file.*;
 import java.util.List;
 
 import static pitheguy.mcsrcdesktop.util.SharedConstants.GSON;
@@ -31,6 +29,13 @@ public interface FileQuery extends CefQuery {
 
     String path();
 
+    static void checkPath(CefQueryContext context, String path) throws IOException {
+        Path target = Path.of(path).toAbsolutePath();
+        if (!target.startsWith(context.openAnnotaterProject)) {
+            throw new AccessDeniedException(path);
+        }
+    }
+
     default void handle(CefQueryCallback callback, CefQueryContext context) throws Exception {
         try {
             handleAction(callback, context);
@@ -38,6 +43,8 @@ public interface FileQuery extends CefQuery {
             callback.failure(ErrorCodes.FILE_NOT_FOUND, "File not found: " + path());
         } catch (DirectoryNotEmptyException e) {
             callback.failure(ErrorCodes.DIRECTORY_NOT_EMPTY, "Directory not empty: " + path());
+        } catch (AccessDeniedException e) {
+            callback.failure(ErrorCodes.ACCESS_DENIED, "Access denied");
         }
     }
 
@@ -72,6 +79,7 @@ public interface FileQuery extends CefQuery {
     ) implements FileQuery {
         @Override
         public void handleAction(CefQueryCallback callback, CefQueryContext context) throws Exception {
+            checkPath(context, path);
             String url = FileUtil.toDataUrl(new File(path), "unknown");
             callback.success(GSON.toJson(url));
         }
@@ -85,6 +93,7 @@ public interface FileQuery extends CefQuery {
     ) implements FileQuery {
         @Override
         public void handleAction(CefQueryCallback callback, CefQueryContext context) throws Exception {
+            checkPath(context, path);
             Files.write(Path.of(path), bytes);
             callback.success(GSON.toJson(null));
         }
@@ -98,13 +107,15 @@ public interface FileQuery extends CefQuery {
     ) implements FileQuery {
         @Override
         public void handleAction(CefQueryCallback callback, CefQueryContext context) throws Exception {
+            checkPath(context, path);
+            Path target = Path.of(path);
             if (recursive) {
-                try (var stream = Files.walk(Path.of(path))) {
+                try (var stream = Files.walk(target)) {
                     List<Path> paths = stream.toList();
                     for (Path path : paths.reversed()) Files.delete(path);
                 }
             } else {
-                Files.delete(Path.of(path));
+                Files.delete(target);
             }
             callback.success(GSON.toJson(null));
         }
@@ -116,6 +127,7 @@ public interface FileQuery extends CefQuery {
     ) implements FileQuery {
         @Override
         public void handleAction(CefQueryCallback callback, CefQueryContext context) throws Exception {
+            checkPath(context, path);
             try (var stream = Files.list(Path.of(path))) {
                 callback.success(GSON.toJson(stream.map(DirectoryEntry::new).toList()));
             }
@@ -132,6 +144,7 @@ public interface FileQuery extends CefQuery {
     ) implements FileQuery {
         @Override
         public void handleAction(CefQueryCallback callback, CefQueryContext context) throws Exception {
+            checkPath(context, path);
             Path target = Path.of(path);
             boolean wantDirectory = kind == DirectoryEntryKind.DIRECTORY;
             if (!Files.exists(target)) {
