@@ -11,21 +11,18 @@ import org.cef.handler.CefMessageRouterHandlerAdapter;
 import pitheguy.mcsrcdesktop.cef.query.CefQuery;
 import pitheguy.mcsrcdesktop.cef.query.CefQueryContext;
 import pitheguy.mcsrcdesktop.download.MinecraftDownloader;
-import pitheguy.mcsrcdesktop.index.MinecraftIndexer;
 
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 
-public class EventHandler extends CefMessageRouterHandlerAdapter implements CefQueryContext {
+public class EventHandler extends CefMessageRouterHandlerAdapter {
     private static final Logger LOGGER = LogManager.getLogger(EventHandler.class);
 
-    private final MinecraftDownloader downloader;
-    private MinecraftIndexer indexer;
-
+    private final CefQueryContext queryContext;
     private final Executor queryExecutor = Executors.newCachedThreadPool();
 
     public EventHandler(MinecraftDownloader downloader) {
-        this.downloader = downloader;
+        this.queryContext = new CefQueryContext(downloader);
     }
 
     @Override
@@ -36,27 +33,12 @@ public class EventHandler extends CefMessageRouterHandlerAdapter implements CefQ
         if (query == null) return false;
         queryExecutor.execute(() -> {
             try {
-                query.handle(callback, this);
+                query.handle(callback, queryContext);
             } catch (Exception e) {
                 LOGGER.error("Failed to handle query {}", query, e);
                 callback.failure(-2, "Failed to handle query " + query + "\n" + e);
             }
         });
         return true;
-    }
-
-    @Override
-    public MinecraftDownloader downloader() {
-        return downloader;
-    }
-
-    @Override
-    public MinecraftIndexer indexer() {
-        return indexer;
-    }
-
-    @Override
-    public void setIndexer(MinecraftIndexer indexer) {
-        this.indexer = indexer;
     }
 }
