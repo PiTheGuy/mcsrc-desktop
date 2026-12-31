@@ -39,7 +39,7 @@ public interface FileQuery extends CefQuery {
     default void handle(CefQueryCallback callback, CefQueryContext context) throws Exception {
         try {
             handleAction(callback, context);
-        } catch (NoSuchFileException e) {
+        } catch (NoSuchFileException | FileNotFoundException e) {
             callback.failure(ErrorCodes.FILE_NOT_FOUND, "File not found: " + path());
         } catch (DirectoryNotEmptyException e) {
             callback.failure(ErrorCodes.DIRECTORY_NOT_EMPTY, "Directory not empty: " + path());
