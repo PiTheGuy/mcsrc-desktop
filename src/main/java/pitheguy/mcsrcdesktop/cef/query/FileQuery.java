@@ -4,7 +4,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.annotations.SerializedName;
 import org.cef.callback.CefQueryCallback;
 import pitheguy.mcsrcdesktop.cef.ErrorCodes;
-import pitheguy.mcsrcdesktop.cef.LocalFileServer;
+import pitheguy.mcsrcdesktop.util.FileUtil;
 
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -80,7 +80,7 @@ public interface FileQuery extends CefQuery {
         @Override
         public void handleAction(CefQueryCallback callback, CefQueryContext context) throws Exception {
             checkPath(context, path);
-            String url = LocalFileServer.getFileUrl(new File(path), "unknown");
+            String url = FileUtil.toDataUrl(new File(path), "unknown");
             callback.success(GSON.toJson(url));
         }
     }
