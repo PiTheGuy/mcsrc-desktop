@@ -31,7 +31,7 @@ public interface FileQuery extends CefQuery {
 
     static void checkPath(CefQueryContext context, String path) throws IOException {
         Path target = Path.of(path).toAbsolutePath();
-        if (!target.startsWith(context.openAnnotaterProject)) {
+        if (context.openAnnotaterProject == null || !target.startsWith(context.openAnnotaterProject)) {
             throw new AccessDeniedException(path);
         }
     }
